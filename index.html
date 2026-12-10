@@ -1,58 +1,78 @@
-<!doctype html>
-<html lang="pt-BR">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Anônimo Clips AI — v0.2</title>
-<style>
-:root{color-scheme:dark;--bg:#090b10;--panel:#131923;--line:#283244;--red:#ef3340;--muted:#9ba6b7;--txt:#f4f6fa}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% 0%,#28111a,transparent 34%),var(--bg);color:var(--txt);font:15px system-ui,Arial}
-main{max-width:960px;margin:auto;padding:24px 16px 60px}.head{display:flex;align-items:center;gap:12px;margin-bottom:30px}.logo{width:44px;height:44px;border:1px solid var(--red);border-radius:13px;display:grid;place-items:center;color:var(--red);font-weight:900}.brand{font-weight:850}.brand small{display:block;color:var(--muted);font-weight:400;font-size:12px}.tag{margin-left:auto;color:#ffabb1;border:1px solid #63333b;border-radius:30px;padding:6px 10px;font-size:11px}
-h1{font-size:clamp(30px,5vw,44px);margin:0 0 8px}h1 span{color:var(--red)}.lead{color:var(--muted);line-height:1.6;max-width:680px}
-.card{background:linear-gradient(145deg,#151c28,#10151e);border:1px solid var(--line);border-radius:17px;padding:18px;margin:16px 0}
-h2{font-size:18px;margin:0 0 14px}label{display:block;font-weight:700;margin:12px 0 7px}
-input,select{width:100%;background:#0a1019;color:white;border:1px solid #344055;border-radius:10px;padding:12px;font:inherit}
-.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}.checks{display:grid;grid-template-columns:1fr 1fr;gap:9px}.check{background:#0c121c;border:1px solid var(--line);border-radius:10px;padding:10px;color:#dce3ee;font-size:13px}
-button{background:var(--red);border:0;border-radius:10px;color:white;padding:13px 18px;font-weight:800;cursor:pointer;width:100%;margin-top:14px}
-button:disabled{opacity:.55;cursor:not-allowed}.hint{font-size:12px;color:var(--muted);line-height:1.55}.status{display:none;background:#1b2632;border-radius:10px;padding:12px;margin-top:12px;white-space:pre-wrap;font-size:13px}
-.preview{background:#07090d;border:1px solid var(--line);border-radius:12px;overflow:hidden;max-width:300px;margin:12px auto}.mock{aspect-ratio:9/16;display:flex;flex-direction:column;padding:7px;gap:7px}.cam,.game{display:grid;place-items:center;text-align:center;border:1px dashed #586477;border-radius:8px;color:#cbd4e1;background:linear-gradient(135deg,#202938,#10151e);font-weight:700}.cam{height:36%}.game{flex:1}.muted{color:var(--muted)}footer{text-align:center;color:#6f7c90;font-size:12px;margin-top:28px}
-@media(max-width:620px){.row,.checks{grid-template-columns:1fr}.tag{font-size:10px}}
-</style></head>
-<body><main>
-<header class="head"><div class="logo">AC</div><div class="brand">ANÔNIMO CLIPS AI<small>Laboratório de melhores momentos</small></div><div class="tag">VERSÃO 0.2</div></header>
-<h1>Encontre os melhores <span>momentos.</span></h1>
-<p class="lead">Configure a análise de uma gravação autorizada, encontre possíveis destaques e prepare cortes verticais de 60 a 90 segundos.</p>
-<section class="card">
-<h2>1 · Fonte da transmissão</h2>
-<label for="url">URL da live (referência)</label><input id="url" placeholder="https://www.youtube.com/watch?v=...">
-<label for="video">Arquivo de vídeo autorizado</label><input id="video" type="file" accept="video/*">
-<p class="hint">A URL sozinha não fornece o arquivo de vídeo. Para analisar uma live encerrada, envie a gravação ou use uma fonte de vídeo que você tenha autorização para processar. O chat pode ser enviado como CSV/JSON exportado quando disponível.</p>
-<label for="chat">Histórico do chat (opcional)</label><input id="chat" type="file" accept=".csv,.json,text/csv,application/json">
-</section>
-<section class="card">
-<h2>2 · Preferências dos cortes</h2>
-<div class="row">
-<div><label for="duration">Duração</label><select id="duration"><option value="60">60 segundos</option><option value="75" selected>75 segundos</option><option value="90">90 segundos</option></select></div>
-<div><label for="quality">Qualidade de saída</label><select id="quality"><option value="1080">1080p vertical</option><option value="2160">4K vertical (mais pesado)</option></select></div>
-</div>
-<label>O que procurar</label><div class="checks">
-<div class="check">✓ Capas e sequências de abates</div><div class="check">✓ Reações e comemorações</div><div class="check">✓ Momentos engraçados</div><div class="check">✓ Picos de interação no chat</div>
-</div>
-</section>
-<section class="card">
-<h2>3 · Composição desejada</h2>
-<div class="preview"><div class="mock"><div class="cam">WEBCAM<br><small>parte superior</small></div><div class="game">GAMEPLAY<br><small>parte inferior</small></div></div></div>
-<p class="hint">Para separar corretamente rosto e gameplay, o sistema precisa de uma gravação com as duas regiões identificáveis ou de dois arquivos separados. Nesta versão, a composição final e a seleção automática ainda estão em desenvolvimento.</p>
-</section>
-<button id="send">Enviar para análise (estrutura v0.2)</button><div class="status" id="status"></div>
-<footer>Anônimo Clips AI · Protótipo técnico v0.2</footer>
-</main>
-<script>
-const statusBox=document.getElementById('status');
-document.getElementById('send').onclick=()=>{
- const f=document.getElementById('video').files[0];
- statusBox.style.display='block';
- if(!f){statusBox.textContent='Selecione um arquivo de vídeo autorizado para preparar uma análise. A URL é apenas uma referência nesta versão.';return;}
- const secs=(f.size/1024/1024).toFixed(1);
- statusBox.textContent=`Arquivo selecionado: ${f.name}\\nTamanho: ${secs} MB\\nDuração pretendida: ${document.getElementById('duration').value}s\\nSaída: ${document.getElementById('quality').value}p vertical\\n\\nA interface está pronta para conectar ao backend. A análise automática, a leitura do chat e a renderização final ainda precisam ser integradas e testadas.`;
-};
-</script></body></html>
+  const exact = selectedMode() === "exact";
+  $("exactFields").hidden = !exact;
+  $("autoFields").hidden = exact;
+}
+modeInputs.forEach(el => el.addEventListener("change", updateMode));
+updateMode();
+
+function toSeconds(value){
+  const parts = value.trim().split(":");
+  if(parts.length !== 3 || parts.some(p => !/^\d+$/.test(p))) return null;
+  const [h,m,s] = parts.map(Number);
+  if(m > 59 || s > 59) return null;
+  return h*3600 + m*60 + s;
+}
+function show(message, error=false){
+  statusBox.style.display="block";
+  statusBox.style.borderColor=error?"#f23849":"#3a7657";
+  statusBox.textContent=message;
+}
+function validYouTubeUrl(value){
+  try{
+    const u=new URL(value);
+    return ["youtube.com","www.youtube.com","m.youtube.com","youtu.be"].includes(u.hostname);
+  }catch{return false}
+}
+
+$("send").addEventListener("click", async ()=>{
+  const url=$("url").value.trim();
+  const mode=selectedMode();
+  if(!validYouTubeUrl(url)){show("Cole um link válido do YouTube.",true);return}
+  if(!$("permission").checked){show("Confirme que você tem autorização do criador.",true);return}
+
+  const payload={
+    source_url:url,
+    mode,
+    output:{
+      duration_seconds: mode==="auto" ? Number($("duration").value) : null,
+      quality: $("quality").value,
+      layout: $("layout").value
+    }
+  };
+
+  if(mode==="exact"){
+    const start=toSeconds($("start").value);
+    const end=toSeconds($("end").value);
+    if(start===null || end===null){show("Use o formato HH:MM:SS nos dois campos.",true);return}
+    if(end<=start){show("O término precisa ser posterior ao início.",true);return}
+    payload.start_seconds=start;
+    payload.end_seconds=end;
+  }else{
+    payload.max_suggestions=Number($("quantity").value);
+  }
+
+  if(API_URL.includes("COLOQUE_AQUI")){
+    show("Sua solicitação foi validada na página, mas ainda não foi enviada: falta conectar o servidor de processamento. O GitHub Pages sozinho não consegue baixar/analisar a live nem renderizar o corte. Próxima etapa: configurar o backend e colocar a URL dele na constante API_URL.");
+    return;
+  }
+
+  const button=$("send");
+  button.disabled=true;button.textContent="Enviando...";
+  try{
+    const response=await fetch(API_URL,{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify(payload)
+    });
+    const data=await response.json().catch(()=>({}));
+    if(!response.ok) throw new Error(data.detail||data.message||"Falha ao enviar solicitação.");
+    show("Solicitação enviada! ID: "+(data.job_id||data.id||"recebida")+"\n"+(data.message||"Acompanhe o processamento no servidor."));
+  }catch(error){
+    show("Não foi possível enviar ao servidor: "+error.message,true);
+  }finally{
+    button.disabled=false;button.textContent="Enviar para processamento";
+  }
+});
+</script>
+</body>
+    </html>
